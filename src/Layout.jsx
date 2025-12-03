@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Menu, X } from 'lucide-react';
+import { BrainCircuit, Menu, X } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -9,42 +9,56 @@ export default function Layout({ children, currentPageName }) {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-indigo-100">
+    <div className="min-h-screen bg-slate-950 text-slate-50 font-sans selection:bg-indigo-500/30">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600&display=swap');
         
         :root {
           --font-sans: 'Inter', sans-serif;
+          --font-serif: 'Playfair Display', serif;
         }
         
         body {
           font-family: var(--font-sans);
         }
+        
+        h1, h2, h3, h4, h5, h6 {
+          font-family: var(--font-serif);
+        }
       `}</style>
 
-      <nav className="relative z-50 border-b border-slate-100 bg-white/80 backdrop-blur-md sticky top-0">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Background Gradient Mesh */}
+      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-900/20 blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-purple-900/20 blur-[120px]" />
+        <div className="absolute top-[40%] left-[50%] transform -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] rounded-full bg-slate-900/80 blur-[100px]" />
+      </div>
+
+      <nav className="relative z-50 border-b border-white/5 backdrop-blur-md bg-slate-950/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
-              <Link to={createPageUrl('Home')} className="flex items-center gap-2">
-                <img src="https://placehold.co/32x32/5b21b6/white?text=S" alt="Spiritu Logo" className="rounded-md" />
-                <span className="text-xl font-bold tracking-tight text-slate-900">
+              <Link to={createPageUrl('Home')} className="flex items-center gap-2 group">
+                <div className="p-2 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 group-hover:shadow-[0_0_20px_rgba(99,102,241,0.5)] transition-shadow duration-500">
+                  <BrainCircuit className="w-5 h-5 text-white" />
+                </div>
+                <span className="text-xl font-serif font-semibold tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
                   Spiritu
                 </span>
               </Link>
             </div>
 
             <div className="hidden md:flex items-center gap-8">
-              <Link to={createPageUrl('Home')} className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Home</Link>
-              <Link to={createPageUrl('FAQ')} className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">FAQ</Link>
-              <Link to={createPageUrl('Assessment')} className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">App</Link>
-              <Button asChild className="bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg px-6">
-                 <Link to={createPageUrl('Assessment')}>Try Spiritu — €1</Link>
+              <Link to={createPageUrl('Home')} className="text-sm text-slate-400 hover:text-white transition-colors">Home</Link>
+              <Link to={createPageUrl('FAQ')} className="text-sm text-slate-400 hover:text-white transition-colors">FAQ</Link>
+              <Link to={createPageUrl('Assessment')} className="text-sm text-slate-400 hover:text-white transition-colors">Start Scan</Link>
+              <Button asChild variant="outline" className="border-indigo-500/50 text-indigo-400 hover:bg-indigo-950 hover:text-indigo-300 hover:border-indigo-400">
+                 <Link to={createPageUrl('Results')}>My Results</Link>
               </Button>
             </div>
 
             <div className="md:hidden">
-              <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-slate-600 hover:text-slate-900">
+              <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-slate-400 hover:text-white">
                 {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
             </div>
@@ -58,13 +72,13 @@ export default function Layout({ children, currentPageName }) {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden border-t border-slate-100 bg-white overflow-hidden"
+              className="md:hidden border-t border-white/5 bg-slate-950"
             >
               <div className="px-4 py-4 space-y-4">
-                <Link to={createPageUrl('Home')} className="block text-sm font-medium text-slate-600" onClick={() => setIsMenuOpen(false)}>Home</Link>
-                <Link to={createPageUrl('FAQ')} className="block text-sm font-medium text-slate-600" onClick={() => setIsMenuOpen(false)}>FAQ</Link>
-                <Link to={createPageUrl('Assessment')} className="block text-sm font-medium text-slate-600" onClick={() => setIsMenuOpen(false)}>App</Link>
-                <Link to={createPageUrl('Assessment')} className="block text-sm font-bold text-indigo-700" onClick={() => setIsMenuOpen(false)}>Try Spiritu — €1</Link>
+                <Link to={createPageUrl('Home')} className="block text-sm text-slate-400" onClick={() => setIsMenuOpen(false)}>Home</Link>
+                <Link to={createPageUrl('FAQ')} className="block text-sm text-slate-400" onClick={() => setIsMenuOpen(false)}>FAQ</Link>
+                <Link to={createPageUrl('Assessment')} className="block text-sm text-slate-400" onClick={() => setIsMenuOpen(false)}>Start Scan</Link>
+                <Link to={createPageUrl('Results')} className="block text-sm text-indigo-400" onClick={() => setIsMenuOpen(false)}>My Results</Link>
               </div>
             </motion.div>
           )}
@@ -75,9 +89,15 @@ export default function Layout({ children, currentPageName }) {
         {children}
       </main>
 
-      <footer className="border-t border-slate-100 bg-slate-50 py-12 mt-12">
-        <div className="max-w-6xl mx-auto px-4 text-center text-slate-500 text-sm">
-          <p>© {new Date().getFullYear()} Spiritu — <Link to="#" className="hover:text-slate-800 underline underline-offset-4">Privacy</Link> • <Link to="#" className="hover:text-slate-800 underline underline-offset-4">Terms</Link></p>
+      <footer className="relative z-10 border-t border-white/5 bg-slate-950 py-12">
+        <div className="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
+          <div className="flex justify-center gap-6 mb-8">
+             <a href="#" className="hover:text-white transition-colors">Instagram</a>
+             <a href="#" className="hover:text-white transition-colors">Twitter</a>
+             <a href="#" className="hover:text-white transition-colors">YouTube</a>
+          </div>
+          <p>© {new Date().getFullYear()} Spiritu. All rights reserved.</p>
+          <p className="mt-2 text-xs text-slate-600">Voice-first emotional personality scanning product.</p>
         </div>
       </footer>
     </div>
