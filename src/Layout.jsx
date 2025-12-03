@@ -39,12 +39,11 @@ export default function Layout({ children, currentPageName }) {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
               <Link to={createPageUrl('Home')} className="flex items-center gap-2 group">
-                <div className="p-2 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 group-hover:shadow-[0_0_20px_rgba(99,102,241,0.5)] transition-shadow duration-500">
-                  <BrainCircuit className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-xl font-serif font-semibold tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
-                  Spiritu
-                </span>
+                <img 
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6930c6a117ce6d79818239fe/e444b6237_awakenby-spiritu-logo-3d.png" 
+                  alt="AwakenBySpiritu" 
+                  className="h-12 w-auto object-contain group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-500" 
+                />
               </Link>
             </div>
 
@@ -92,9 +91,9 @@ export default function Layout({ children, currentPageName }) {
       <footer className="relative z-10 border-t border-white/5 bg-slate-950 py-12">
         <div className="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
           <div className="flex justify-center gap-6 mb-8">
-             <a href="#" className="hover:text-white transition-colors">Instagram</a>
-             <a href="#" className="hover:text-white transition-colors">Twitter</a>
-             <a href="#" className="hover:text-white transition-colors">YouTube</a>
+             <a href="https://youtube.com/@awakenbyspiritu" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">YouTube</a>
+             <a href="https://www.facebook.com/profile.php?id=61584305680003" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Facebook</a>
+             <a href="https://www.tiktok.com/@awakenbyspiritu" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">TikTok</a>
           </div>
           <p>© {new Date().getFullYear()} Spiritu. All rights reserved.</p>
           <p className="mt-2 text-xs text-slate-600">Voice-first emotional personality scanning product.</p>
