@@ -17,7 +17,7 @@ export default function Results() {
 
   useEffect(() => {
     if (!scanId) {
-      navigate(createPageUrl('Home'));
+      setLoading(false);
       return;
     }
 
@@ -141,6 +141,21 @@ export default function Results() {
         <p className="text-slate-400 max-w-md">
           Our AI is processing your voice biomarkers and psychometric data to construct your emotional profile.
         </p>
+      </div>
+    );
+  }
+
+  if (!scanId) {
+    return (
+      <div className="min-h-[80vh] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6">
+           <Share2 className="w-8 h-8 text-slate-400" />
+        </div>
+        <h1 className="text-3xl font-serif text-white mb-4">No Analysis Found</h1>
+        <p className="text-slate-400 mb-8 max-w-md">It looks like you haven't completed an emotional personality scan yet.</p>
+        <Button asChild className="bg-indigo-600 hover:bg-indigo-500 rounded-full px-8">
+           <a href={createPageUrl('Assessment')}>Start New Scan</a>
+        </Button>
       </div>
     );
   }
