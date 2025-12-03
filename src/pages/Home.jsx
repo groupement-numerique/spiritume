@@ -114,7 +114,7 @@ export default function Home() {
 
           
           <h1 className="text-5xl md:text-7xl font-serif font-medium leading-tight tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-slate-400">
-            Unlock the hidden layers<br />of your personality.
+            The 1st app that reads your emotion from your voice.
           </h1>
           
           <p className="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed">
