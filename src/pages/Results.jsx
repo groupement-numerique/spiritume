@@ -26,7 +26,10 @@ export default function Results() {
         const scanData = await base44.entities.Scan.get(scanId);
         setScan(scanData);
 
-        if (!scanData.is_paid) {
+        // Check for payment success flag from redirection or if already paid
+        const paymentSuccess = new URLSearchParams(window.location.search).get('payment_success');
+        
+        if (!scanData.is_paid && !paymentSuccess) {
           navigate(`${createPageUrl('Checkout')}?scanId=${scanId}`);
           return;
         }
@@ -116,7 +119,35 @@ export default function Results() {
       });
 
       // Update Scan status
-      await base44.entities.Scan.update(scanData.id, { status: 'completed' });
+      await base44.entities.Scan.update(scanData.id, { status: 'completed', is_paid: true });
+
+      // Send Email
+      if (scanData.email) {
+          try {
+            await base44.integrations.Core.SendEmail({
+                to: scanData.email,
+                subject: "Your Spiritu Personality Analysis",
+                body: `
+Here is your Spiritu emotional personality scan results:
+
+**Emotional State:** ${analysis.emotional_state}
+**Archetype:** ${analysis.personality_type}
+
+**Summary:**
+${analysis.summary}
+
+**Detailed Analysis:**
+${analysis.detailed_analysis}
+
+---
+View your full report online: ${window.location.href}
+                `
+            });
+          } catch (emailErr) {
+              console.error("Failed to send email", emailErr);
+              // We don't block the UI if email fails, but we log it
+          }
+      }
 
       setReport(newReport);
     } catch (e) {

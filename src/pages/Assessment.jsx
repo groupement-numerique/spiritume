@@ -8,8 +8,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 
 export default function Assessment() {
-  const [step, setStep] = useState('quiz'); // quiz, audio, complete
+  const [step, setStep] = useState('quiz'); // quiz, audio, email
   const [quizData, setQuizData] = useState(null);
+  const [audioUrl, setAudioUrl] = useState(null);
+  const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
@@ -18,12 +20,21 @@ export default function Assessment() {
     setStep('audio');
   };
 
-  const handleAudioComplete = async (fileUrl) => {
+  const handleAudioComplete = (url) => {
+    setAudioUrl(url);
+    setStep('email');
+  };
+
+  const handleEmailSubmit = async (e) => {
+    e.preventDefault();
+    if (!email) return;
+    
     setIsSubmitting(true);
     try {
       const scan = await base44.entities.Scan.create({
         quiz_answers: quizData,
-        audio_url: fileUrl,
+        audio_url: audioUrl,
+        email: email,
         status: 'started',
         is_paid: false
       });
@@ -45,10 +56,12 @@ export default function Assessment() {
         <h2 className="text-3xl font-serif text-white mb-4">
           {step === 'quiz' && "First, let's calibrate."}
           {step === 'audio' && "Now, find your voice."}
+          {step === 'email' && "Where should we send the results?"}
         </h2>
         <p className="text-slate-400">
           {step === 'quiz' && "Answer these 5 quick questions to establish your psychometric baseline."}
           {step === 'audio' && "Record a 30-second sample. We'll analyze the prosody and tone, not just the words."}
+          {step === 'email' && "We will email you the full personality report once the analysis is complete."}
         </p>
       </div>
 
@@ -74,6 +87,38 @@ export default function Assessment() {
             className="w-full"
           >
              <AudioRecorder onRecordingComplete={handleAudioComplete} />
+          </motion.div>
+        )}
+
+        {step === 'email' && (
+          <motion.div
+            key="email"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="w-full max-w-md mx-auto"
+          >
+            <form onSubmit={handleEmailSubmit} className="bg-white/5 border border-white/10 p-8 rounded-3xl backdrop-blur-md space-y-6">
+              <div className="space-y-2">
+                <label htmlFor="email" className="text-sm font-medium text-slate-300">Email Address</label>
+                <input
+                  type="email"
+                  id="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-slate-950/50 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="you@example.com"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl py-3 font-medium transition-colors disabled:opacity-50"
+              >
+                {isSubmitting ? "Saving..." : "Continue to Results"}
+              </button>
+            </form>
           </motion.div>
         )}
         
