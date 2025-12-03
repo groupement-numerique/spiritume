@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
-import { Mic, Brain, ArrowRight, Activity, Fingerprint } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Mic, Shield } from 'lucide-react';
 
 export default function Home() {
+  useEffect(() => {
+    document.title = "Spiritu — 30s Voice Personality & Emotion Scan (€1)";
+  }, []);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -73,6 +76,20 @@ export default function Home() {
         }
       },
       {
+        "@type": "MobileApplication",
+        "@id": "https://yourdomain.com/#mobileapp",
+        "name": "Spiritu (iOS & Android)",
+        "operatingSystem": "iOS, Android",
+        "applicationCategory": "Personalization",
+        "url": "https://yourdomain.com/app",
+        "description": "Mobile app that analyzes emotional tone and personality from a short voice sample and a mini-quiz.",
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "EUR",
+          "price": "1"
+        }
+      },
+      {
         "@type": "Product",
         "@id": "https://yourdomain.com/#product",
         "name": "Spiritu Emotional Personality Scan",
@@ -93,108 +110,213 @@ export default function Home() {
         "name": "Voice-Based Emotional Personality Analysis",
         "description": "AI service that extracts emotion, tone, personality traits, and recommended actions from a 30-second voice sample and questionnaire.",
         "provider": { "@id": "https://yourdomain.com/#organization" }
+      },
+      {
+        "@type": "OfferCatalog",
+        "@id": "https://yourdomain.com/#offercatalog",
+        "name": "Spiritu Offers",
+        "itemListElement": [
+          { "@type": "Offer", "itemOffered": { "@id": "https://yourdomain.com/#product" } },
+          {
+            "@type": "Offer",
+            "itemOffered": { "@type": "Product", "name": "Spiritu Deep Report", "description": "Expanded emotional & personality report (upsell)", "offers": { "@type": "Offer", "price": "9", "priceCurrency": "EUR" } }
+          }
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://yourdomain.com/#founder",
+        "name": "Founder Name",
+        "url": "https://yourdomain.com/about",
+        "jobTitle": "Founder & CEO",
+        "worksFor": { "@id": "https://yourdomain.com/#organization" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://yourdomain.com/faq#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does Spiritu analyze my personality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Spiritu analyzes your voice's tone, prosody and emotional markers together with answers to a short psychometric quiz to estimate personality traits and current emotional state."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How long does the test take?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "About 45–90 seconds total: 5 short quiz questions + a 30-second voice recording."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my voice data private?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes — voice files are processed securely and stored only as needed for analysis. See our privacy page for details."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "@id": "https://yourdomain.com/howto#howto",
+        "name": "How to get your Spiritu personality scan",
+        "description": "Step-by-step how-to for the Spiritu audio personality scan.",
+        "step": [
+          { "@type": "HowToStep", "position": 1, "text": "Open the Spiritu landing page." },
+          { "@type": "HowToStep", "position": 2, "text": "Complete the 5-question micro-quiz." },
+          { "@type": "HowToStep", "position": 3, "text": "Record a 30-second voice sample on the prompted topic." },
+          { "@type": "HowToStep", "position": 4, "text": "Pay €1 to unlock your instant emotional personality report." }
+        ]
+      },
+      {
+        "@type": "QAPage",
+        "@id": "https://yourdomain.com/qas#qapage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can Spiritu detect mood and long-term personality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Spiritu focuses on current emotional state and personality markers from speech patterns; for deep personality diagnostics, we offer an upsell."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "Review",
+        "@id": "https://yourdomain.com/#sample-review",
+        "author": { "@type": "Person", "name": "Test User" },
+        "datePublished": "2025-01-01",
+        "reviewBody": "Quick and surprisingly accurate — love the €1 price point.",
+        "reviewRating": { "@type": "Rating", "ratingValue": "4", "bestRating": "5" },
+        "itemReviewed": { "@id": "https://yourdomain.com/#product" }
+      },
+      {
+        "@type": "AggregateRating",
+        "@id": "https://yourdomain.com/#agg-rating",
+        "itemReviewed": { "@id": "https://yourdomain.com/#product" },
+        "ratingValue": "4.5",
+        "reviewCount": "128"
       }
     ]
   };
 
   return (
-    <div className="flex flex-col items-center">
+    <div>
       <script type="application/ld+json">
         {JSON.stringify(jsonLd)}
       </script>
-      
+
       {/* Hero Section */}
-      <section className="w-full py-24 md:py-32 px-4 text-center relative overflow-hidden">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="max-w-4xl mx-auto space-y-8"
-        >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-sm text-indigo-300 mb-4">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
-            </span>
-            AI-Powered Emotional Intelligence
-          </div>
-          
-          <h1 className="text-5xl md:text-7xl font-serif font-medium leading-tight tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-slate-400">
-            Unlock the hidden layers<br />of your personality.
+      <header className="max-w-6xl mx-auto px-6 py-16 md:py-24 flex flex-col md:flex-row items-center gap-12">
+        <div className="flex-1 space-y-6">
+          <img src="https://placehold.co/140x50/5b21b6/white?text=Spiritu" alt="Spiritu logo" className="mb-4" />
+          <h1 className="text-4xl md:text-6xl font-bold text-slate-900 tracking-tight leading-tight">
+            Spiritu — Hear your truth. <br/>Know yourself.
           </h1>
-          
-          <p className="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            Spiritu combines voice prosody analysis with psychometrics to reveal your true emotional state and personality traits in under 90 seconds.
+          <p className="text-lg text-slate-600 max-w-lg leading-relaxed">
+            Speak for 30 seconds, take a 5-question micro-quiz and get a personalised emotional & personality profile for €1.
           </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mt-8">
-            <Button asChild size="lg" className="bg-white text-slate-950 hover:bg-slate-200 rounded-full px-8 h-14 text-base shadow-[0_0_30px_rgba(255,255,255,0.1)] transition-all hover:scale-105">
-              <Link to={createPageUrl('Assessment')}>
-                <span className="mr-2">Start Your Scan</span> <ArrowRight className="w-4 h-4" />
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="lg" className="text-slate-300 hover:text-white hover:bg-white/5 rounded-full px-8 h-14 text-base">
-              <Link to={createPageUrl('FAQ')}>How it works</Link>
+          <div className="pt-4">
+            <Button asChild size="lg" className="bg-indigo-700 hover:bg-indigo-800 text-white text-lg px-8 py-6 rounded-xl shadow-lg shadow-indigo-200">
+              <Link to={createPageUrl('Assessment')}>Try Spiritu — €1</Link>
             </Button>
           </div>
-        </motion.div>
-      </section>
+        </div>
 
-      {/* Features Grid */}
-      <section className="w-full max-w-7xl px-4 py-20 grid grid-cols-1 md:grid-cols-3 gap-8">
-        {[
-          {
-            icon: Mic,
-            title: "Voice Analysis",
-            desc: "We analyze micro-tremors, tone, and cadence in a 30s voice sample to detect subconscious emotional markers."
-          },
-          {
-            icon: Brain,
-            title: "Psychometrics",
-            desc: "5 calibrated questions cross-reference your voice data to provide a comprehensive personality snapshot."
-          },
-          {
-            icon: Activity,
-            title: "Instant Report",
-            desc: "Get immediate insights into your emotional baseline, stress levels, and key personality drivers for just €1."
-          }
-        ].map((feature, idx) => (
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.1 }}
-            viewport={{ once: true }}
-            className="p-8 rounded-3xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors backdrop-blur-sm"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 flex items-center justify-center mb-6 text-indigo-400">
-              <feature.icon className="w-6 h-6" />
-            </div>
-            <h3 className="text-xl font-serif mb-3 text-slate-100">{feature.title}</h3>
-            <p className="text-slate-400 leading-relaxed">{feature.desc}</p>
-          </motion.div>
-        ))}
-      </section>
-
-      {/* Pricing/CTA */}
-      <section className="w-full py-24 bg-gradient-to-b from-transparent to-indigo-950/30">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-serif mb-6">The deepest insight for the smallest price.</h2>
-          <p className="text-slate-400 mb-12">Experience the full power of Spiritu's analysis engine.</p>
-          
-          <div className="inline-flex items-stretch rounded-3xl bg-slate-950 border border-white/10 p-2 max-w-sm w-full mx-auto">
-            <div className="flex-1 p-6 flex flex-col items-center">
-              <span className="text-sm text-slate-500 uppercase tracking-wider font-medium mb-2">Standard Scan</span>
-              <div className="text-4xl font-serif text-white mb-1">€1</div>
-              <span className="text-xs text-slate-500 mb-6">One-time payment</span>
-              <Button asChild className="w-full bg-indigo-600 hover:bg-indigo-500 rounded-xl">
-                <Link to={createPageUrl('Assessment')}>Begin Assessment</Link>
-              </Button>
+        <div className="flex-1 w-full">
+          <div className="bg-white p-8 rounded-2xl shadow-[0_4px_18px_rgba(0,0,0,0.06)] border border-slate-100">
+            <h3 className="text-xl font-bold text-slate-900 mb-6">How it works</h3>
+            <ol className="space-y-4">
+              <li className="flex gap-4">
+                <span className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">1</span>
+                <span className="text-slate-600 pt-1">Answer a quick 5-question micro-quiz</span>
+              </li>
+              <li className="flex gap-4">
+                <span className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">2</span>
+                <span className="text-slate-600 pt-1">Record a 30s voice sample</span>
+              </li>
+              <li className="flex gap-4">
+                <span className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">3</span>
+                <span className="text-slate-600 pt-1">Pay €1 — get your instant personality & emotion report</span>
+              </li>
+            </ol>
+            <div className="mt-8 pt-6 border-t border-slate-100 text-center">
+              <p className="text-indigo-900 font-semibold flex items-center justify-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-indigo-600" /> Fast. Private. Insightful.
+              </p>
             </div>
           </div>
         </div>
-      </section>
+      </header>
 
+      <main className="max-w-4xl mx-auto px-6 py-12 space-y-8">
+        
+        {/* Mock Start Section (Directs to App) */}
+        <section id="start" className="bg-white p-8 rounded-2xl shadow-[0_4px_18px_rgba(0,0,0,0.06)] border border-slate-100">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">Start the scan</h2>
+          
+          <div className="space-y-6 opacity-70 pointer-events-none select-none" aria-hidden="true">
+             {/* Visual representation of the quiz to look like the landing page requested, but inactive */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-2">1) How would you describe your current energy?</label>
+              <div className="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-500">Select...</div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-2">2) Quick question: What's one word to describe your day?</label>
+              <div className="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-500">e.g., busy, peaceful</div>
+            </div>
+          </div>
+
+          <div className="mt-8 relative">
+             {/* Overlay to direct to actual app */}
+             <div className="absolute inset-0 flex items-center justify-center">
+             </div>
+             <div className="text-center">
+               <p className="text-slate-600 mb-4">Ready to discover your profile?</p>
+               <Button asChild size="lg" className="bg-indigo-700 hover:bg-indigo-800 w-full sm:w-auto text-lg px-12 py-6 rounded-xl">
+                 <Link to={createPageUrl('Assessment')}>
+                   Start Full Scan <ArrowRight className="ml-2 w-5 h-5" />
+                 </Link>
+               </Button>
+             </div>
+          </div>
+        </section>
+
+        <section className="bg-white p-8 rounded-2xl shadow-[0_4px_18px_rgba(0,0,0,0.06)] border border-slate-100">
+          <div className="flex items-start gap-4">
+            <div className="p-3 bg-indigo-50 rounded-lg text-indigo-600">
+              <Mic className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Why voice?</h3>
+              <p className="text-slate-600 leading-relaxed">
+                Voice carries prosody, pitch, tempo and micro-pauses — all signals of emotion. Spiritu combines those signals with psychometric quiz answers to create a fast, AI-backed emotional profile.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white p-8 rounded-2xl shadow-[0_4px_18px_rgba(0,0,0,0.06)] border border-slate-100">
+          <div className="flex items-start gap-4">
+            <div className="p-3 bg-indigo-50 rounded-lg text-indigo-600">
+              <Shield className="w-6 h-6" />
+            </div>
+            <div>
+               <h3 className="text-xl font-bold text-slate-900 mb-2">Privacy & consent</h3>
+               <p className="text-slate-600 leading-relaxed">
+                 We process voice samples securely. By recording you consent to temporary processing. You can request deletion at any time — see our privacy page.
+               </p>
+            </div>
+          </div>
+        </section>
+
+      </main>
     </div>
   );
 }
