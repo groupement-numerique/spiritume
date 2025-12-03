@@ -204,6 +204,9 @@ View your full report online: ${window.location.href}
         <span className="text-indigo-400 uppercase tracking-widest text-sm font-medium mb-2 block">Analysis Complete</span>
         <h1 className="text-5xl md:text-7xl font-serif text-white mb-6">{report.emotional_state}</h1>
         <p className="text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">{report.summary}</p>
+        {scan?.email && (
+            <p className="text-sm text-indigo-400/60 mt-4">Full report sent to {scan.email}</p>
+        )}
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
