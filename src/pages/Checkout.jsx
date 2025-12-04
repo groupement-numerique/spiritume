@@ -75,7 +75,7 @@ export default function Checkout() {
           
           <div className="flex justify-between items-center py-4 border-t border-slate-200 mt-4">
             <span className="font-medium text-slate-700">Detailed Analysis</span>
-            <span className="font-bold text-slate-900">€1.00</span>
+            <span className="font-bold text-slate-900">€2.99</span>
           </div>
           <div className="flex justify-between items-center pt-2 text-sm text-slate-500">
              <span>Recipient</span>
@@ -83,7 +83,7 @@ export default function Checkout() {
           </div>
            <div className="flex justify-between items-center py-4 border-t border-slate-200 mt-4">
             <span className="font-bold text-lg text-slate-900">Total</span>
-            <span className="font-bold text-2xl text-indigo-600">€1.00</span>
+            <span className="font-bold text-2xl text-indigo-600">€2.99</span>
           </div>
         </div>
 

@@ -15,7 +15,7 @@ export default function Home() {
         "name": "Spiritu",
         "url": "https://yourdomain.com",
         "logo": "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6930c6a117ce6d79818239fe/e444b6237_awakenby-spiritu-logo-3d.png",
-        "description": "Spiritu: instant voice-based emotional & personality scan — 30s voice + 5-question micro-quiz, results for €1.",
+        "description": "Spiritu: instant voice-based emotional & personality scan — 30s voice + 5-question micro-quiz, results for €2.99.",
         "sameAs": [
           "https://youtube.com/@awakenbyspiritu",
           "https://www.facebook.com/profile.php?id=61584305680003",
@@ -68,7 +68,7 @@ export default function Home() {
         "offers": {
           "@type": "Offer",
           "priceCurrency": "EUR",
-          "price": "1",
+          "price": "2.99",
           "url": "https://yourdomain.com/app/checkout"
         }
       },
@@ -77,13 +77,13 @@ export default function Home() {
         "@id": "https://yourdomain.com/#product",
         "name": "Spiritu Emotional Personality Scan",
         "image": "https://yourdomain.com/assets/product.png",
-        "description": "A fast €1 emotional personality scan using voice analysis and a micro questionnaire.",
+        "description": "A fast €2.99 emotional personality scan using voice analysis and a micro questionnaire.",
         "brand": { "@id": "https://yourdomain.com/#brand" },
         "offers": {
           "@type": "Offer",
           "url": "https://yourdomain.com/app/checkout",
           "priceCurrency": "EUR",
-          "price": "1",
+          "price": "2.99",
           "availability": "http://schema.org/InStock"
         }
       },
@@ -150,7 +150,7 @@ export default function Home() {
           {
             icon: Activity,
             title: "Instant Report",
-            desc: "Get immediate insights into your emotional baseline, stress levels, and key personality drivers for just €1."
+            desc: "Get immediate insights into your emotional baseline, stress levels, and key personality drivers for just €2.99."
           }
         ].map((feature, idx) => (
           <motion.div
@@ -179,7 +179,7 @@ export default function Home() {
           <div className="inline-flex items-stretch rounded-3xl bg-slate-950 border border-white/10 p-2 max-w-sm w-full mx-auto">
             <div className="flex-1 p-6 flex flex-col items-center">
               <span className="text-sm text-slate-500 uppercase tracking-wider font-medium mb-2">Standard Scan</span>
-              <div className="text-4xl font-serif text-white mb-1">€1</div>
+              <div className="text-4xl font-serif text-white mb-1">€2.99</div>
               <span className="text-xs text-slate-500 mb-6">One-time payment</span>
               <Button asChild className="w-full bg-indigo-600 hover:bg-indigo-500 rounded-xl">
                 <Link to={createPageUrl('Assessment')}>Begin Assessment</Link>
