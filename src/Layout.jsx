@@ -4,6 +4,7 @@ import { createPageUrl } from '@/utils';
 import { BrainCircuit, Menu, X } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
+import { Toaster } from "sonner";
 
 export default function Layout({ children, currentPageName }) {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
@@ -88,6 +89,7 @@ export default function Layout({ children, currentPageName }) {
         {children}
       </main>
 
+      <Toaster theme="dark" position="top-center" />
       <footer className="relative z-10 border-t border-white/5 bg-slate-950 py-12">
         <div className="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
           <div className="flex justify-center gap-6 mb-8">

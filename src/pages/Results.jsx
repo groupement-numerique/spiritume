@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { Button } from "@/components/ui/button";
-import { Loader2, Share2, Download } from 'lucide-react';
+import { Loader2, Share2, Download, Check, Link as LinkIcon } from 'lucide-react';
 import { motion } from "framer-motion";
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import { toast } from "sonner";
 
 export default function Results() {
   const [scan, setScan] = useState(null);
@@ -88,9 +89,34 @@ export default function Results() {
 
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
       pdf.save(`Spiritu-Report-${scan.id.slice(0,8)}.pdf`);
-  };
+      };
 
-  const generateReport = async (scanData) => {
+      const handleShare = async () => {
+      const url = window.location.href;
+      const shareData = {
+          title: 'Spiritu Analysis',
+          text: `Check out my emotional essence: ${report.emotional_state}`,
+          url: url
+      };
+
+      if (navigator.share) {
+          try {
+              await navigator.share(shareData);
+              toast.success("Opened share menu");
+          } catch (err) {
+              console.log('Error sharing:', err);
+          }
+      } else {
+          try {
+              await navigator.clipboard.writeText(url);
+              toast.success("Link copied to clipboard!");
+          } catch (err) {
+              toast.error("Failed to copy link");
+          }
+      }
+      };
+
+      const generateReport = async (scanData) => {
     setAnalyzing(true);
     try {
       // Construct prompt for LLM
@@ -321,7 +347,7 @@ View your full report online: ${window.location.href}
               <Download className="w-5 h-5 mr-2" /> 
               Download Official PDF Report
           </Button>
-          <Button variant="outline" className="border-white/10 hover:bg-white/5 text-slate-300 hover:text-white rounded-full px-8 py-6 h-auto">
+          <Button onClick={handleShare} variant="outline" className="border-white/10 hover:bg-white/5 text-slate-300 hover:text-white rounded-full px-8 py-6 h-auto">
               <Share2 className="w-5 h-5 mr-2" /> Share Journey
           </Button>
       </div>
