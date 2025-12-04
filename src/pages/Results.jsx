@@ -184,28 +184,78 @@ export default function Results() {
       // Send Email
       if (scanData.email) {
           try {
+            const emailHtml = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+      <style>
+      body { margin: 0; padding: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #0f172a; color: #e2e8f0; }
+      .container { max-width: 600px; margin: 20px auto; background-color: #1e293b; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+      .header { background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%); padding: 40px 20px; text-align: center; }
+      .logo { width: 80px; height: auto; margin-bottom: 16px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2)); }
+      .title { font-size: 28px; font-weight: 300; color: #ffffff; margin: 0; font-family: serif; }
+      .content { padding: 40px 32px; }
+      .state-label { text-transform: uppercase; letter-spacing: 2px; font-size: 12px; color: #94a3b8; text-align: center; margin-bottom: 8px; }
+      .state-value { font-size: 32px; color: #ffffff; text-align: center; font-family: serif; margin-bottom: 32px; background: linear-gradient(to right, #c7d2fe, #e9d5ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+      .section { margin-bottom: 32px; border-bottom: 1px solid #334155; padding-bottom: 32px; }
+      .section:last-child { border-bottom: none; }
+      .subtitle { font-size: 14px; font-weight: bold; color: #818cf8; text-transform: uppercase; margin-bottom: 12px; display: block; }
+      .text { line-height: 1.6; color: #cbd5e1; font-size: 16px; }
+      .btn-container { text-align: center; padding: 20px 0; }
+      .btn { display: inline-block; background-color: #4f46e5; color: #ffffff; padding: 16px 32px; text-decoration: none; border-radius: 9999px; font-weight: 600; transition: all 0.2s; }
+      .footer { background-color: #0f172a; padding: 32px; text-align: center; color: #64748b; font-size: 12px; }
+      .footer a { color: #64748b; text-decoration: none; margin: 0 8px; }
+      </style>
+      </head>
+      <body>
+      <div class="container">
+      <div class="header">
+      <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6930c6a117ce6d79818239fe/e444b6237_awakenby-spiritu-logo-3d.png" alt="Spiritu" class="logo">
+      <h1 class="title">Analysis Complete</h1>
+      </div>
+      <div class="content">
+      <div class="state-label">Your Emotional Essence</div>
+      <div class="state-value">${analysis.emotional_state}</div>
+
+      <div class="section">
+      <span class="subtitle">Archetype</span>
+      <div class="text" style="font-size: 20px; color: white;">${analysis.personality_type}</div>
+      </div>
+
+      <div class="section">
+      <span class="subtitle">Summary</span>
+      <p class="text">${analysis.summary}</p>
+      </div>
+
+      <div class="section">
+      <span class="subtitle">Deep Dive</span>
+      <div class="text" style="white-space: pre-wrap;">${analysis.detailed_analysis}</div>
+      </div>
+
+      <div class="btn-container">
+      <a href="${window.location.href}" class="btn">Open Full Report</a>
+      </div>
+      </div>
+      <div class="footer">
+      <p>&copy; ${new Date().getFullYear()} Spiritu. All rights reserved.</p>
+      <div>
+      <a href="https://youtube.com/@awakenbyspiritu">YouTube</a> • 
+      <a href="https://www.facebook.com/profile.php?id=61584305680003">Facebook</a> • 
+      <a href="https://www.tiktok.com/@awakenbyspiritu">TikTok</a>
+      </div>
+      </div>
+      </div>
+      </body>
+      </html>
+            `;
+
             await base44.integrations.Core.SendEmail({
                 to: scanData.email,
-                subject: "Your Spiritu Personality Analysis",
-                body: `
-Here is your Spiritu emotional personality scan results:
-
-**Emotional State:** ${analysis.emotional_state}
-**Archetype:** ${analysis.personality_type}
-
-**Summary:**
-${analysis.summary}
-
-**Detailed Analysis:**
-${analysis.detailed_analysis}
-
----
-View your full report online: ${window.location.href}
-                `
+                subject: "Your Spiritu Analysis: " + analysis.emotional_state,
+                body: emailHtml
             });
           } catch (emailErr) {
               console.error("Failed to send email", emailErr);
-              // We don't block the UI if email fails, but we log it
           }
       }
 
