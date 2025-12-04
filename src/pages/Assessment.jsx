@@ -54,14 +54,14 @@ export default function Assessment() {
     <div className="min-h-[80vh] flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-2xl text-center mb-12">
         <h2 className="text-3xl font-serif text-white mb-4">
-          {step === 'quiz' && "First, let's calibrate."}
-          {step === 'audio' && "Now, find your voice."}
+          {step === 'quiz' && "First, let's get to know you."}
+          {step === 'audio' && "Share a meaningful moment."}
           {step === 'email' && "Where should we send the results?"}
         </h2>
-        <p className="text-slate-400">
-          {step === 'quiz' && "Answer these 5 quick questions to establish your psychometric baseline."}
-          {step === 'audio' && "Record a 30-second sample. We'll analyze the prosody and tone, not just the words."}
-          {step === 'email' && "We will email you the full personality report once the analysis is complete."}
+        <p className="text-slate-400 max-w-lg mx-auto leading-relaxed">
+          {step === 'quiz' && "Answer these 5 quick questions to help us establish your unique psychometric baseline."}
+          {step === 'audio' && "Please describe a memory that deeply moved you—whether it was intense joy, sadness, or awe. Don't just recount the event; try to relive the feeling as you speak so we can hear the true emotion in your voice."}
+          {step === 'email' && "We will email you the full, personalized personality report once the analysis is complete."}
         </p>
       </div>
 

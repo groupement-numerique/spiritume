@@ -76,16 +76,18 @@ export default function Results() {
       const prompt = `
         Analyze the personality and emotional state of a user based on the following quiz answers:
         ${JSON.stringify(scanData.quiz_answers)}
-        
-        The user also provided a voice sample (URL: ${scanData.audio_url}). 
-        Please infer the prosody and emotional tone as if you could hear it (simulate the analysis based on the persona implied by the answers and the context of a 30s recording).
+
+        The user also provided a voice sample (URL: ${scanData.audio_url}) where they were asked to describe a deeply moving memory. 
+        Please infer the prosody and emotional tone as if you could hear it (simulate the analysis based on the persona implied by the answers and the context of a 30s emotional story).
+
+        Write in a warm, empathetic, and "human" style. Avoid robotic or clinical language. Speak directly to the user (use "You").
 
         Return a JSON object with:
-        - emotional_state: (string) e.g. "Calm confidence", "Underlying anxiety", etc.
-        - personality_type: (string) e.g. "The Visionary", "The Guardian", etc.
-        - traits: (array of objects) [{name: "Openness", score: 0.8, description: "..."}] (score 0-1)
-        - summary: (string) 2 sentences.
-        - detailed_analysis: (string) 2 paragraphs markdown.
+        - emotional_state: (string) A poetic 2-3 word phrase describing their current vibe e.g., "Radiant Warmth", "Quiet Melancholy", "Electric Joy".
+        - personality_type: (string) A creative archetype e.g., "The Soulful Storyteller", "The Gentle Guardian".
+        - traits: (array of objects) [{name: "Empathy", score: 0.8, description: "How deeply you feel others' emotions"}] (score 0-1)
+        - summary: (string) 2 warm, insightful sentences summarizing their essence.
+        - detailed_analysis: (string) 2 paragraphs markdown. Focus on their emotional depth, how they process feelings, and their unique human spark. Be encouraging and kind.
       `;
 
       const analysis = await base44.integrations.Core.InvokeLLM({
@@ -194,48 +196,68 @@ View your full report online: ${window.location.href}
   if (!report) return <div>Error loading report.</div>;
 
   return (
-    <div className="max-w-5xl mx-auto p-6 py-12">
+    <div className="max-w-5xl mx-auto p-6 py-12 relative">
+      {/* Ambient Background */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-gradient-to-b from-indigo-500/10 via-purple-500/5 to-transparent blur-3xl -z-10 pointer-events-none" />
+
       <motion.div 
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="text-center mb-16"
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1 }}
+        className="text-center mb-16 relative"
       >
-        <span className="text-indigo-400 uppercase tracking-widest text-sm font-medium mb-2 block">Analysis Complete</span>
-        <h1 className="text-5xl md:text-7xl font-serif text-white mb-6">{report.emotional_state}</h1>
-        <p className="text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">{report.summary}</p>
-        {scan?.email && (
-            <p className="text-sm text-indigo-400/60 mt-4">Full report sent to {scan.email}</p>
-        )}
+         <div className="w-32 h-32 mx-auto mb-6 rounded-full bg-gradient-to-tr from-orange-300 via-pink-300 to-purple-400 blur-[60px] opacity-60 animate-pulse" />
+         <div className="relative z-10 -mt-24">
+            <img 
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6930c6a117ce6d79818239fe/e444b6237_awakenby-spiritu-logo-3d.png" 
+              alt="Spiritu"
+              className="w-24 h-24 mx-auto object-contain mb-6 drop-shadow-2xl"
+            />
+            <span className="text-indigo-200 uppercase tracking-widest text-xs font-medium mb-4 block">Your Emotional Essence</span>
+            <h1 className="text-5xl md:text-7xl font-serif text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-100 to-purple-200 mb-6 drop-shadow-sm">
+              {report.emotional_state}
+            </h1>
+            <p className="text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed font-light">
+              {report.summary}
+            </p>
+            {scan?.email && (
+                <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-indigo-300">
+                  <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                  Report sent to {scan.email}
+                </div>
+            )}
+         </div>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Personality Type Card */}
         <motion.div 
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          className="lg:col-span-1 bg-gradient-to-br from-indigo-900/20 to-slate-900/40 border border-white/10 rounded-3xl p-8 backdrop-blur-sm"
+          className="lg:col-span-4 bg-slate-900/50 border border-white/10 rounded-[2rem] p-8 backdrop-blur-md shadow-xl relative overflow-hidden group"
         >
-          <h3 className="text-slate-400 uppercase tracking-wider text-xs font-semibold mb-4">Archetype</h3>
-          <div className="text-3xl font-serif text-white mb-4">{report.personality_type}</div>
-          <div className="w-full h-px bg-white/10 my-6"></div>
-          <div className="space-y-6">
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+
+          <h3 className="text-slate-400 uppercase tracking-wider text-xs font-semibold mb-1">Your Archetype</h3>
+          <div className="text-3xl font-serif text-white mb-6">{report.personality_type}</div>
+
+          <div className="space-y-8">
              {report.traits?.slice(0, 3).map((trait, i) => (
-               <div key={i}>
-                 <div className="flex justify-between text-sm text-slate-300 mb-2">
-                   <span>{trait.name}</span>
-                   <span>{Math.round(trait.score * 100)}%</span>
+               <div key={i} className="relative">
+                 <div className="flex justify-between items-baseline mb-2">
+                   <span className="text-sm font-medium text-slate-200">{trait.name}</span>
+                   <span className="text-xs text-indigo-300 font-mono">{Math.round(trait.score * 100)}%</span>
                  </div>
-                 <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                 <div className="h-2 bg-slate-800/80 rounded-full overflow-hidden shadow-inner">
                    <motion.div 
                      initial={{ width: 0 }}
                      animate={{ width: `${trait.score * 100}%` }}
-                     transition={{ duration: 1, delay: 0.5 + (i * 0.1) }}
-                     className="h-full bg-gradient-to-r from-indigo-500 to-purple-500"
+                     transition={{ duration: 1.5, delay: 0.5 + (i * 0.1), ease: "easeOut" }}
+                     className="h-full bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 rounded-full"
                    />
                  </div>
-                 <p className="text-xs text-slate-500 mt-2">{trait.description}</p>
+                 <p className="text-xs text-slate-400 mt-2 italic leading-relaxed opacity-80">{trait.description}</p>
                </div>
              ))}
           </div>
@@ -246,21 +268,24 @@ View your full report online: ${window.location.href}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="lg:col-span-2 bg-white/5 border border-white/10 rounded-3xl p-8 md:p-12 backdrop-blur-sm"
+          className="lg:col-span-8 bg-white/5 border border-white/10 rounded-[2rem] p-8 md:p-12 backdrop-blur-md shadow-xl"
         >
-          <h3 className="text-slate-400 uppercase tracking-wider text-xs font-semibold mb-6">Deep Dive</h3>
+          <h3 className="text-slate-400 uppercase tracking-wider text-xs font-semibold mb-6 flex items-center gap-2">
+            <span className="w-8 h-[1px] bg-slate-600"></span>
+            Deep Dive Analysis
+          </h3>
           <div className="prose prose-invert prose-lg max-w-none">
-             <p className="whitespace-pre-wrap text-slate-300 leading-relaxed">
+             <p className="whitespace-pre-wrap text-slate-200 leading-relaxed font-light">
                {report.detailed_analysis}
              </p>
           </div>
-          
-          <div className="mt-12 flex flex-wrap gap-4">
-            <Button variant="outline" className="border-white/10 hover:bg-white/5 text-white">
-              <Download className="w-4 h-4 mr-2" /> Download PDF
+
+          <div className="mt-12 pt-8 border-t border-white/5 flex flex-wrap gap-4">
+            <Button variant="outline" className="rounded-full border-white/10 hover:bg-white/10 text-white hover:text-white transition-all hover:scale-105">
+              <Download className="w-4 h-4 mr-2" /> Save as PDF
             </Button>
-            <Button variant="outline" className="border-white/10 hover:bg-white/5 text-white">
-              <Share2 className="w-4 h-4 mr-2" /> Share Result
+            <Button variant="ghost" className="rounded-full text-slate-400 hover:text-white hover:bg-white/5">
+              <Share2 className="w-4 h-4 mr-2" /> Share Journey
             </Button>
           </div>
         </motion.div>
