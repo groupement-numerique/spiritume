@@ -25,50 +25,53 @@ export default function Results() {
     }
 
     async function init() {
+      // 1. Try to find existing report via filter (most robust method)
+      try {
+         // Try to filter by scan_id - this requires public read on Report entity
+         const reports = await base44.entities.Report.filter({ scan_id: scanId }, '-created_date', 1);
+         if (reports && reports.length > 0) {
+             setReport(reports[0]);
+             setLoading(false);
+             // Optionally try to fetch scan data in background just for context, but don't block
+             base44.entities.Scan.get(scanId).then(setScan).catch(() => {});
+             return;
+         }
+      } catch (e) {
+         console.log("Report filter failed (likely permissions):", e);
+      }
+
+      // 2. If report not found, we must access Scan to generate it or check status
       try {
         const scanData = await base44.entities.Scan.get(scanId);
         setScan(scanData);
 
-        // Check for payment success flag from redirection or if already paid
         const paymentSuccess = new URLSearchParams(window.location.search).get('payment_success');
-        
+
         if (!scanData.is_paid && !paymentSuccess) {
           navigate(`${createPageUrl('Checkout')}?scanId=${scanId}`);
           return;
         }
 
-        // Check for existing report
+        // If we reached here, we have the scan but no report found above.
+        // Double check via list if filter failed but list might work (rare case)
         let existingReport = null;
-        
         if (scanData.report_id) {
-            try {
-                existingReport = await base44.entities.Report.get(scanData.report_id);
-            } catch (err) {
-                console.error("Error fetching report by ID:", err);
-            }
-        }
-        
-        // Fallback: Try to list if no ID (for backward compatibility) but this often fails for public users
-        if (!existingReport) {
-             try {
-                const allReports = await base44.entities.Report.list();
-                existingReport = allReports.find(r => r.scan_id === scanId);
-             } catch (err) {
-                console.log("Public list access restricted, skipping list check.");
-             }
+            try { existingReport = await base44.entities.Report.get(scanData.report_id); } catch(e){}
         }
 
         if (existingReport) {
-          setReport(existingReport);
-          setLoading(false);
+            setReport(existingReport);
+            setLoading(false);
         } else {
-          // Trigger Analysis
-          generateReport(scanData);
+            generateReport(scanData);
         }
 
       } catch (e) {
-        console.error("Error loading results:", e);
+        console.error("Fatal error loading flow:", e);
+        // If we can't read the scan and didn't find a report, we are stuck.
+        // This usually means Scan entity is Private.
         setLoading(false);
+        toast.error("Could not access scan data. Please ensure you are logged in or the scan is public.");
       }
     }
 

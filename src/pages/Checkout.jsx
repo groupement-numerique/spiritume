@@ -30,7 +30,10 @@ export default function Checkout() {
         }
       } catch (e) {
         console.error(e);
-        alert("Scan not found");
+        // Fallback: If we can't load scan (permissions), we can still show checkout if we have the ID
+        // But we won't know if it's already paid.
+        // We'll assume it's NOT paid if we are here.
+        console.log("Could not load scan details, proceeding with ID only");
       } finally {
         setLoading(false);
       }
