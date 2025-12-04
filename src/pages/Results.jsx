@@ -38,22 +38,25 @@ export default function Results() {
         }
 
         // Check for existing report
-        const reports = await base44.entities.Report.list({
-          filters: { scan_id: scanId },
-          limit: 1
-        }); // Note: list arguments might differ based on SDK actual implementation, assuming simplified filter here or client-side filter if list() returns all.
-        // Actually base44.entities.Entity.list() usually takes sort and limit. Filtering needs query object if supported or manual filter.
-        // Let's assume we fetch list and filter or use a specific query if supported. 
-        // Since I can't rely on sophisticated query params in this mocked SDK description without checking docs again (it says "Use query filter to get specific entities" in tool def), 
-        // I'll use the filter parameter if available in SDK, or just list and find.
-        // Tool definition says "read_entities" has query. The SDK usually maps to it.
+        let existingReport = null;
         
-        // Let's try a direct query approach via the SDK if possible, or just fetch latest reports and find ours.
-        // Safest bet with unknown SDK depth: fetch user's reports if possible or search.
-        // Since this is a demo, I'll fetch recently created reports.
+        if (scanData.report_id) {
+            try {
+                existingReport = await base44.entities.Report.get(scanData.report_id);
+            } catch (err) {
+                console.error("Error fetching report by ID:", err);
+            }
+        }
         
-        const allReports = await base44.entities.Report.list();
-        const existingReport = allReports.find(r => r.scan_id === scanId);
+        // Fallback: Try to list if no ID (for backward compatibility) but this often fails for public users
+        if (!existingReport) {
+             try {
+                const allReports = await base44.entities.Report.list();
+                existingReport = allReports.find(r => r.scan_id === scanId);
+             } catch (err) {
+                console.log("Public list access restricted, skipping list check.");
+             }
+        }
 
         if (existingReport) {
           setReport(existingReport);
@@ -178,8 +181,12 @@ export default function Results() {
         ...analysis
       });
 
-      // Update Scan status
-      await base44.entities.Scan.update(scanData.id, { status: 'completed', is_paid: true });
+      // Update Scan status and link report
+      await base44.entities.Scan.update(scanData.id, { 
+          status: 'completed', 
+          is_paid: true,
+          report_id: newReport.id 
+      });
 
       // Send Email
       if (scanData.email) {
