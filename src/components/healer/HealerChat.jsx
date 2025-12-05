@@ -14,6 +14,7 @@ export default function HealerChat({ reportId, context }) {
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitializing, setIsInitializing] = useState(true);
   const [conversationId, setConversationId] = useState(null);
   const [consent, setConsent] = useState(false);
   const scrollRef = useRef(null);
@@ -21,9 +22,12 @@ export default function HealerChat({ reportId, context }) {
 
   // Initialize conversation
   useEffect(() => {
+    let unsubscribe = () => {};
+    
     const initChat = async () => {
+      setIsInitializing(true);
       try {
-        // Check for existing conversation or create new
+        // Create new conversation
         const conversation = await base44.agents.createConversation({
             agent_name: "healer",
             metadata: { name: "Healer Session" }
@@ -31,7 +35,7 @@ export default function HealerChat({ reportId, context }) {
         setConversationId(conversation.id);
         
         // Subscribe to updates
-        const unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
+        unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
             setMessages(data.messages);
             setIsLoading(false);
         });
@@ -57,13 +61,18 @@ export default function HealerChat({ reportId, context }) {
                 setIsLoading(false);
             }
         }
-
-        return () => unsubscribe();
       } catch (error) {
         console.error("Failed to init chat:", error);
+      } finally {
+        setIsInitializing(false);
       }
     };
+    
     initChat();
+
+    return () => {
+        unsubscribe();
+    };
   }, [reportId, context]);
 
   // Auto-scroll to bottom
@@ -181,13 +190,14 @@ export default function HealerChat({ reportId, context }) {
             <Input
                value={inputValue}
                onChange={(e) => setInputValue(e.target.value)}
-               placeholder="Share what's on your heart..."
+               placeholder={isInitializing ? "Connecting to Healer..." : "Share what's on your heart..."}
+               disabled={isInitializing}
                className="bg-slate-950/50 border-white/10 focus:border-indigo-500/50 text-white placeholder:text-slate-600"
             />
             <Button 
                type="submit" 
-               disabled={!inputValue.trim() || isLoading}
-               className="bg-indigo-600 hover:bg-indigo-500 text-white"
+               disabled={!inputValue.trim() || isLoading || isInitializing}
+               className="bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50"
             >
                <Send className="w-4 h-4" />
             </Button>
