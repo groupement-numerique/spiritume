@@ -6,6 +6,7 @@ export default function HealerChat() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState(null);
+  const [error, setError] = useState(null);
   const chatEndRef = useRef(null);
 
   // AUTO-SCROLL
@@ -41,6 +42,7 @@ export default function HealerChat() {
         });
       } catch (err) {
         console.error("Failed to init chat:", err);
+        setError("Unable to connect to the Spiritu Healer.");
       }
     };
 
@@ -78,7 +80,13 @@ export default function HealerChat() {
     <div className="w-full h-[500px] bg-white bg-opacity-10 p-4 rounded-2xl flex flex-col backdrop-blur-sm border border-white/10">
       {/* MESSAGES */}
       <div className="flex-1 overflow-y-auto space-y-4 mb-4 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
-        {messages.length === 0 && (
+        {error && (
+            <div className="p-3 bg-red-500/20 text-red-200 text-sm rounded-lg text-center mx-4 mt-4">
+                {error}
+            </div>
+        )}
+
+        {!error && messages.length === 0 && (
             <div className="text-center text-white/50 mt-20">
                 <p>Spiritu is listening...</p>
             </div>
