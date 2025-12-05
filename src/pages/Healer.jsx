@@ -29,10 +29,7 @@ export default function Healer() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.2 }}
             >
-                <HealerChat 
-                    reportId={new URLSearchParams(window.location.search).get('reportId')}
-                    context={new URLSearchParams(window.location.search).get('context')}
-                />
+                <HealerChat />
             </motion.div>
             
             <div className="mt-8 text-center">

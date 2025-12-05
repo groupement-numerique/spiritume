@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { Button } from "@/components/ui/button";
-import { Loader2, Share2, Download, Check, Link as LinkIcon, Sparkles, ArrowRight } from 'lucide-react';
+import { Loader2, Share2, Download, Check, Link as LinkIcon } from 'lucide-react';
 import { motion } from "framer-motion";
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
@@ -399,45 +399,17 @@ export default function Results() {
           </div>
       </div>
 
-      <div className="mt-12 flex flex-col items-center gap-6">
-          <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8 }}
-              className="w-full max-w-md"
+      <div className="mt-12 flex flex-wrap justify-center gap-4">
+          <Button 
+              onClick={handleDownloadPDF}
+              className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-full px-8 py-6 h-auto shadow-lg shadow-indigo-500/20 transition-all hover:scale-105"
           >
-              <Button 
-                  asChild
-                  className="w-full bg-gradient-to-r from-amber-200 via-orange-100 to-amber-200 text-indigo-950 hover:opacity-90 rounded-2xl py-8 h-auto shadow-[0_0_30px_rgba(251,191,36,0.2)] transition-all hover:scale-[1.02] border border-amber-100/50 group"
-              >
-                  <Link to={`${createPageUrl('Healer')}?context=healing_journey&reportId=${report.id}`}>
-                      <div className="flex flex-col items-center">
-                          <span className="text-lg font-serif font-bold flex items-center gap-2">
-                              <Sparkles className="w-5 h-5 text-indigo-800" />
-                              Create Your Healing Journey
-                          </span>
-                          <span className="text-xs text-indigo-800/70 font-sans mt-1">
-                              Get personalized AI support & trusted resources
-                          </span>
-                      </div>
-                      <ArrowRight className="w-5 h-5 ml-4 text-indigo-800 opacity-60 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-              </Button>
-          </motion.div>
-
-          <div className="flex flex-wrap justify-center gap-4">
-              <Button 
-                  onClick={handleDownloadPDF}
-                  variant="secondary"
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-full px-6 py-4 h-auto"
-              >
-                  <Download className="w-4 h-4 mr-2" /> 
-                  Download PDF
-              </Button>
-              <Button onClick={handleShare} variant="outline" className="border-white/10 hover:bg-white/5 text-slate-300 hover:text-white rounded-full px-6 py-4 h-auto">
-                  <Share2 className="w-4 h-4 mr-2" /> Share
-              </Button>
-          </div>
+              <Download className="w-5 h-5 mr-2" /> 
+              Download Official PDF Report
+          </Button>
+          <Button onClick={handleShare} variant="outline" className="border-white/10 hover:bg-white/5 text-slate-300 hover:text-white rounded-full px-8 py-6 h-auto">
+              <Share2 className="w-5 h-5 mr-2" /> Share Journey
+          </Button>
       </div>
     </div>
   );
