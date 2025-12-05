@@ -175,7 +175,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-indigo-900/10 blur-3xl" />
         <div className="max-w-5xl mx-auto px-4 relative z-10">
           <div className="grid md:grid-cols-2 gap-12 items-center">
-
+            
             {/* Left: Healer Value Prop */}
             <div className="text-left space-y-6">
               <h2 className="text-3xl md:text-4xl font-serif text-white leading-tight">
@@ -213,68 +213,7 @@ export default function Home() {
                   </p>
                 </div>
               </div>
-
-              <div className="flex items-start gap-4">
-                <div className="p-3 bg-red-500/10 rounded-xl">
-                   <HeartHandshake className="w-6 h-6 text-red-400 shrink-0" />
-                </div>
-                <div>
-                  <h4 className="text-white font-medium mb-1">Crisis Safety</h4>
-                  <p className="text-slate-400 text-sm leading-relaxed">
-                    Your safety is paramount. If you express thoughts of self-harm or suicide, our protocol is to immediately guide you to human emergency services. We cannot provide crisis intervention ourselves.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* Healer & Safety Section */}
-      <section className="w-full py-24 bg-white/5 border-y border-white/5 relative overflow-hidden">
-        <div className="absolute inset-0 bg-indigo-900/10 blur-3xl" />
-        <div className="max-w-5xl mx-auto px-4 relative z-10">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-
-            {/* Left: Healer Value Prop */}
-            <div className="text-left space-y-6">
-              <h2 className="text-3xl md:text-4xl font-serif text-white leading-tight">
-                Spiritu Healer: <br/>
-                <span className="text-indigo-300">Compassionate Wisdom.</span>
-              </h2>
-              <p className="text-slate-400 text-lg leading-relaxed">
-                Beyond analysis, we offer a sanctuary. The Spiritu Healer is an AI companion trained on timeless spiritual wisdom—from mindfulness to radical acceptance. It is designed to provide grounded, non-judgmental guidance to support your personal growth journey.
-              </p>
-              <div className="space-y-4 pt-2">
-                <h3 className="text-white font-medium flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-green-400" /> Why You Can Trust Us
-                </h3>
-                <p className="text-slate-400 text-sm">
-                  Our guidance draws from vetted, benevolent teachings. We prioritize privacy and ethical AI that serves <em>your</em> well-being, not an algorithm.
-                </p>
-              </div>
-              <div className="pt-4">
-                <Button asChild variant="outline" className="border-indigo-500 text-indigo-400 hover:bg-indigo-950 rounded-full px-8">
-                  <Link to={createPageUrl('Healer')}>Enter the Sanctuary</Link>
-                </Button>
-              </div>
-            </div>
-
-            {/* Right: Safety & Disclaimer */}
-            <div className="bg-slate-950/80 p-8 rounded-3xl border border-white/10 space-y-6 backdrop-blur-md">
-              <div className="flex items-start gap-4">
-                <div className="p-3 bg-amber-500/10 rounded-xl">
-                   <AlertTriangle className="w-6 h-6 text-amber-500 shrink-0" />
-                </div>
-                <div>
-                  <h4 className="text-white font-medium mb-1">Spiritual Growth Only</h4>
-                  <p className="text-slate-400 text-sm leading-relaxed">
-                    Spiritu is strictly for educational and spiritual growth. <strong>We are not a healthcare provider.</strong> This app is not intended to diagnose, treat, cure, or prevent any medical or mental health condition.
-                  </p>
-                </div>
-              </div>
-
+              
               <div className="flex items-start gap-4">
                 <div className="p-3 bg-red-500/10 rounded-xl">
                    <HeartHandshake className="w-6 h-6 text-red-400 shrink-0" />
