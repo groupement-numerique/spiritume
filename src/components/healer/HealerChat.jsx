@@ -10,13 +10,14 @@ import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from "@/lib/utils";
 
-export default function HealerChat() {
+export default function HealerChat({ reportId, context }) {
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState(null);
   const [consent, setConsent] = useState(false);
   const scrollRef = useRef(null);
+  const initialMessageSentRef = useRef(false);
 
   // Initialize conversation
   useEffect(() => {
@@ -34,13 +35,36 @@ export default function HealerChat() {
             setMessages(data.messages);
             setIsLoading(false);
         });
+
+        // Handle context from report if provided
+        if (reportId && context === 'healing_journey' && !initialMessageSentRef.current) {
+            initialMessageSentRef.current = true;
+            setIsLoading(true);
+            try {
+                const report = await base44.entities.Report.get(reportId);
+                if (report) {
+                    await base44.agents.addMessage(conversation.id, {
+                        role: "user",
+                        content: `I just completed an emotional scan. My emotional state is "${report.emotional_state}" and my personality archetype is "${report.personality_type}". 
+                        
+                        Summary of my report: ${report.summary}
+                        
+                        Based on this, what support do I need most right now? Please propose a specific healing journey from the Healing District at www.awakenbyspiritu.com that would help me.`
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to fetch report for context:", err);
+                setIsLoading(false);
+            }
+        }
+
         return () => unsubscribe();
       } catch (error) {
         console.error("Failed to init chat:", error);
       }
     };
     initChat();
-  }, []);
+  }, [reportId, context]);
 
   // Auto-scroll to bottom
   useEffect(() => {
