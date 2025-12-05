@@ -1,54 +1,52 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 
-export default function HealerChat() {
-  const [messages, setMessages] = useState([]);
+/**
+ * HealerChatSDK (Base44 agents SDK)
+ * - Uses base44.agents.createConversation/addMessage/subscribeToConversation
+ */
+
+export default function HealerChatSDK() {
+  const AGENT_NAME = "healer"; // exact agent id in your Base44 Agents panel
+  const [messages, setMessages] = useState([]); 
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState(null);
-  const chatEndRef = useRef(null);
+  const endRef = useRef(null);
 
-  // 💡 Correct agent name
-  const AGENT_NAME = "healer";
-
-  // Auto-scroll to bottom
   useEffect(() => {
-    if (chatEndRef.current) {
-      chatEndRef.current.scrollIntoView({ behavior: "smooth" });
-    }
+    // scroll to bottom on messages change
+    if (endRef.current) endRef.current.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Initialize Base44 Agent Connection
   useEffect(() => {
+    // Initialize conversation when component mounts
     let unsubscribe;
     
     const initChat = async () => {
       try {
-        // Create or get conversation
-        const conversation = await base44.agents.createConversation({
-          agent_name: AGENT_NAME,
-          metadata: { name: "Healer Session" }
+        // create or resume a conversation
+        const conv = await base44.agents.createConversation({ 
+            agent_name: AGENT_NAME,
+            metadata: { name: "Healer Session" }
         });
-        setConversationId(conversation.id);
+        setConversationId(conv.id);
 
-        // Subscribe to real-time updates
-        unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
-          if (data && data.messages) {
-            setMessages(data.messages);
-            
-            // Check if the latest message is from assistant to stop loading state
-            const lastMsg = data.messages[data.messages.length - 1];
-            if (lastMsg && lastMsg.role === 'assistant') {
-              setIsLoading(false);
+        // subscribe to conversation events
+        unsubscribe = base44.agents.subscribeToConversation(conv.id, (data) => {
+            if (data && data.messages) {
+                setMessages(data.messages);
+                // If the last message is from the assistant, we are done loading
+                const lastMsg = data.messages[data.messages.length - 1];
+                if (lastMsg && lastMsg.role === 'assistant') {
+                    setIsLoading(false);
+                }
             }
-          }
         });
+
       } catch (err) {
-        console.error("Failed to connect to agent:", err);
-        setMessages(prev => [...prev, { 
-          role: "assistant", 
-          content: "I'm having trouble connecting to the spiritual plane right now. Please try refreshing the page." 
-        }]);
+        console.error("Error initializing conversation:", err);
+        setMessages((prev) => [...prev, { role: "assistant", content: "Unable to start conversation. Please refresh." }]);
       }
     };
 
@@ -58,89 +56,81 @@ export default function HealerChat() {
 
   const sendMessage = async () => {
     if (!input.trim() || !conversationId) return;
-
-    const userMessage = {
-      role: "user",
-      content: input,
-    };
-
-    // Clear input immediately
+    const text = input.trim();
     setInput("");
     setIsLoading(true);
 
     try {
-      // Send message to Base44 agent
+      // Call addMessage (SDK will forward to agent)
       await base44.agents.addMessage(conversationId, {
         role: "user",
-        content: userMessage.content,
+        content: text,
       });
       
-      // Note: We rely on the subscription above to update the messages list
-      // including the user's message and the AI's eventual response
-    } catch (error) {
-      console.error("Error sending message:", error);
+      // The subscription will update the UI
+    } catch (err) {
+      console.error("Error sending message via SDK:", err);
+      setMessages((prev) => [...prev, { role: "assistant", content: "Hmm… something went wrong." }]);
       setIsLoading(false);
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: "Hmm… something went wrong. Try again in a moment.",
-        },
-      ]);
     }
   };
 
-  const handleKeyPress = (e) => {
-    if (e.key === "Enter") sendMessage();
+  const onKeyDown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
   };
 
   return (
-    <div className="w-full h-[500px] bg-white bg-opacity-10 p-4 rounded-2xl flex flex-col">
-      {/* Chat Window */}
-      <div className="flex-1 overflow-y-auto space-y-4 mb-4 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
-        {messages.length === 0 && (
-             <div className="text-center text-white/50 mt-20">
+    <div className="w-full h-[520px] flex flex-col bg-indigo-950 p-4 rounded-2xl shadow-2xl border border-white/5">
+      {/* message area */}
+      <div className="flex-1 overflow-y-auto space-y-3 mb-3 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent pr-2">
+        {messages.length === 0 && !isLoading && (
+            <div className="text-center text-white/30 mt-20 flex flex-col items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center animate-pulse">
+                   <div className="w-2 h-2 bg-white/50 rounded-full"></div>
+                </div>
                 <p>Spiritu is listening...</p>
             </div>
         )}
-
-        {messages.map((msg, i) => (
+        
+        {messages.map((m, i) => (
           <div
-            key={i}
-            className={`p-3 rounded-xl max-w-[80%] text-sm leading-relaxed ${
-              msg.role === "user"
-                ? "bg-indigo-500 text-white self-end"
-                : "bg-white/20 text-white self-start"
+            key={m.id || `${m.role}-${i}`}
+            className={`max-w-[78%] p-3 rounded-xl text-sm leading-relaxed ${
+                m.role === "user" 
+                ? "ml-auto bg-gradient-to-r from-purple-700 to-purple-500 text-white shadow-lg" 
+                : "bg-white/10 text-white border border-white/5"
             }`}
           >
-            {msg.content}
+            {m.content}
           </div>
         ))}
-
         {isLoading && (
-          <div className="text-white text-sm opacity-70 animate-pulse">
-            Spiritu is listening…
-          </div>
+            <div className="text-xs text-white/50 ml-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-white/50 rounded-full animate-bounce"></div>
+                <span>Spiritu is thinking...</span>
+            </div>
         )}
-
-        <div ref={chatEndRef} />
+        <div ref={endRef} />
       </div>
 
-      {/* Input Bar */}
-      <div className="flex items-center gap-2">
-        <input
+      {/* input */}
+      <div className="flex gap-2 items-end bg-white/5 p-2 rounded-xl border border-white/5">
+        <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyPress}
-          placeholder="Speak your heart…"
-          className="flex-1 p-3 rounded-xl bg-white/20 text-white placeholder-slate-300 outline-none focus:bg-white/30 transition-colors"
-          disabled={!conversationId}
+          onKeyDown={onKeyDown}
+          placeholder="Ask Spiritu..."
+          rows={1}
+          className="flex-1 p-2 bg-transparent text-white outline-none resize-none placeholder:text-white/30 min-h-[40px] max-h-[120px]"
+          style={{ height: 'auto', minHeight: '40px' }}
         />
-
         <button
           onClick={sendMessage}
-          disabled={!input.trim() || !conversationId}
-          className="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={isLoading || !input.trim()}
+          className="px-4 py-2 h-[40px] rounded-lg bg-amber-300 hover:bg-amber-400 text-indigo-950 font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all"
         >
           Send
         </button>
