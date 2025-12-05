@@ -16,12 +16,15 @@ export default function HealerChat() {
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState(null);
   const [consent, setConsent] = useState(false);
+  const [error, setError] = useState(null);
   const scrollRef = useRef(null);
 
   // Initialize conversation
   useEffect(() => {
+    let unsubscribe = null;
     const initChat = async () => {
       try {
+        setError(null);
         // Check for existing conversation or create new
         const conversation = await base44.agents.createConversation({
             agent_name: "healer",
@@ -30,16 +33,22 @@ export default function HealerChat() {
         setConversationId(conversation.id);
         
         // Subscribe to updates
-        const unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
-            setMessages(data.messages);
-            setIsLoading(false);
+        unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
+            if (data && data.messages) {
+                setMessages(data.messages);
+                setIsLoading(false);
+            }
         });
-        return () => unsubscribe();
       } catch (error) {
         console.error("Failed to init chat:", error);
+        setError("Unable to connect to the Spiritu Healer. Please try refreshing the page.");
       }
     };
     initChat();
+
+    return () => {
+        if (unsubscribe) unsubscribe();
+    };
   }, []);
 
   // Auto-scroll to bottom
@@ -88,7 +97,13 @@ export default function HealerChat() {
        {/* Messages Area */}
        <ScrollArea className="flex-1 p-4">
           <div className="space-y-6">
-            {messages.length === 0 && (
+            {error && (
+                <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center">
+                    {error}
+                </div>
+            )}
+            
+            {!error && messages.length === 0 && (
                 <div className="text-center text-slate-500 mt-10">
                     <p className="mb-2">👋 Welcome to your safe space.</p>
                     <p className="text-sm">I'm here to listen and offer grounded spiritual guidance.</p>
