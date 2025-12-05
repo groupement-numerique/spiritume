@@ -10,14 +10,20 @@ import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from "@/lib/utils";
 
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { ArrowLeft, Mic, Send, Loader2, Sparkles, Shield, User } from 'lucide-react';
+
 export default function HealerChat() {
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState(null);
   const [consent, setConsent] = useState(false);
+  const [voiceEmotionEnabled, setVoiceEmotionEnabled] = useState(false);
   const [error, setError] = useState(null);
   const scrollRef = useRef(null);
+  const navigate = useNavigate();
 
   // Initialize conversation
   useEffect(() => {
@@ -62,6 +68,9 @@ export default function HealerChat() {
     if (!inputValue.trim() || !conversationId) return;
     
     const text = inputValue;
+    // Optional: Attach voice emotion flag to the message context if supported later
+    // For now we just send the text.
+    
     setInputValue("");
     setIsLoading(true);
 
@@ -77,21 +86,14 @@ export default function HealerChat() {
   };
 
   return (
-    <div className="flex flex-col h-[600px] bg-slate-950/50 rounded-3xl border border-white/10 overflow-hidden shadow-2xl backdrop-blur-sm relative">
+    <div className="flex flex-col h-[600px] bg-[#0b0725] rounded-3xl border border-white/10 overflow-hidden shadow-2xl relative">
        {/* Header */}
-       <div className="p-4 border-b border-white/10 flex justify-between items-center bg-slate-900/50">
-          <div className="flex items-center gap-3">
-             <div className="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-300">
-                <Sparkles className="w-5 h-5" />
-             </div>
-             <div>
-                <h3 className="font-serif text-white font-medium">Spiritu Healer</h3>
-                <p className="text-xs text-slate-400">Compassionate AI Guidance</p>
-             </div>
-          </div>
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-             <Shield className="w-3 h-3" /> Private & Secure
-          </div>
+       <div className="p-4 flex justify-between items-center bg-[#0b0725]">
+          <Button variant="ghost" size="icon" className="text-white hover:bg-white/10" onClick={() => navigate(createPageUrl('Home'))}>
+             <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <h3 className="font-serif text-white text-lg font-medium">Spiritu</h3>
+          <div className="w-10" /> {/* Spacer for centering */}
        </div>
 
        {/* Messages Area */}
@@ -105,8 +107,8 @@ export default function HealerChat() {
             
             {!error && messages.length === 0 && (
                 <div className="text-center text-slate-500 mt-10">
-                    <p className="mb-2">👋 Welcome to your safe space.</p>
-                    <p className="text-sm">I'm here to listen and offer grounded spiritual guidance.</p>
+                    <p className="mb-2">👋 Welcome to Spiritu.</p>
+                    <p className="text-sm">Your compassionate spiritual companion.</p>
                 </div>
             )}
             
@@ -116,22 +118,19 @@ export default function HealerChat() {
                  initial={{ opacity: 0, y: 10 }}
                  animate={{ opacity: 1, y: 0 }}
                  className={cn(
-                    "flex gap-3 max-w-[85%]",
-                    msg.role === 'user' ? "ml-auto flex-row-reverse" : ""
+                    "flex gap-3",
+                    msg.role === 'user' ? "ml-auto flex-row-reverse justify-start items-end" : "justify-start items-start"
                  )}
                >
-                  <div className={cn(
-                    "w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-1",
-                    msg.role === 'user' ? "bg-slate-700 text-white" : "bg-indigo-900/50 text-indigo-300"
-                  )}>
-                     {msg.role === 'user' ? <User className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
-                  </div>
+                   {/* User gets no avatar in this design, assistant gets one if we want, but design JSON had just bubbles. 
+                       Actually JSON shows 'assistant' aligned flex-start, 'user' flex-end. 
+                       Let's follow the JSON bubble style strictly. */}
                   
                   <div className={cn(
-                    "rounded-2xl p-4 text-sm leading-relaxed shadow-sm",
+                    "p-3 rounded-2xl text-sm leading-relaxed max-w-[78%]",
                     msg.role === 'user' 
-                        ? "bg-slate-800 text-slate-100 rounded-tr-sm" 
-                        : "bg-indigo-950/30 border border-indigo-500/20 text-slate-200 rounded-tl-sm"
+                        ? "bg-gradient-to-r from-[#6b21a8] to-[#9f7aea] text-[#0b0725]" 
+                        : "bg-[#ffffff0f] text-[#F7F3FF]"
                   )}>
                      <ReactMarkdown className="prose prose-invert prose-sm max-w-none">
                         {msg.content}
@@ -141,46 +140,60 @@ export default function HealerChat() {
             ))}
             
             {isLoading && (
-                <div className="flex gap-3">
-                   <div className="w-8 h-8 rounded-full bg-indigo-900/50 flex items-center justify-center shrink-0 animate-pulse">
-                      <Sparkles className="w-4 h-4 text-indigo-300" />
+               <div className="flex justify-start">
+                   <div className="bg-[#ffffff0f] rounded-2xl p-3 flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin text-[#F7F3FF]" />
+                      <span className="text-xs text-[#F7F3FF]/70">Thinking...</span>
                    </div>
-                   <div className="bg-indigo-950/30 border border-indigo-500/20 rounded-2xl rounded-tl-sm p-4 flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
-                      <span className="text-xs text-slate-400">Reflecting...</span>
-                   </div>
-                </div>
+               </div>
             )}
             <div ref={scrollRef} />
           </div>
        </ScrollArea>
 
        {/* Input Area */}
-       <div className="p-4 bg-slate-900/80 border-t border-white/5 backdrop-blur-md">
-          {/* Consent Toggle */}
-          <div className="flex items-center space-x-2 mb-4 px-1">
-            <Switch id="consent-mode" checked={consent} onCheckedChange={setConsent} />
-            <Label htmlFor="consent-mode" className="text-xs text-slate-400 cursor-pointer">
-               I consent to personalized spiritual guidance
+       <div className="p-3 bg-[#0b0725] border-t border-white/5">
+          {/* Consent Toggle moved to be less intrusive or integrated? 
+              JSON didn't show it, but we should keep it for compliance. 
+              I'll keep it small above input or maybe in a settings menu? 
+              For safety I will keep it but styled minimally. */}
+          <div className="flex items-center justify-center mb-2 opacity-60 hover:opacity-100 transition-opacity">
+            <Switch id="consent-mode" className="scale-75 mr-2" checked={consent} onCheckedChange={setConsent} />
+            <Label htmlFor="consent-mode" className="text-[10px] text-slate-400 cursor-pointer">
+               Personalization Consent
             </Label>
           </div>
 
           <form 
             onSubmit={(e) => { e.preventDefault(); handleSend(); }}
-            className="flex gap-2"
+            className="flex gap-2 items-center"
           >
-            <Input
-               value={inputValue}
-               onChange={(e) => setInputValue(e.target.value)}
-               placeholder="Share what's on your heart..."
-               className="bg-slate-950/50 border-white/10 focus:border-indigo-500/50 text-white placeholder:text-slate-600"
-            />
+            <div className="flex-1 flex items-center bg-[#ffffff0f] rounded-full px-2">
+                <Input
+                   value={inputValue}
+                   onChange={(e) => setInputValue(e.target.value)}
+                   placeholder="Ask Spiritu…"
+                   className="bg-transparent border-none focus-visible:ring-0 text-white placeholder:text-slate-400 h-12"
+                />
+            </div>
+            
+            <Button 
+                type="button"
+                onClick={() => setVoiceEmotionEnabled(!voiceEmotionEnabled)}
+                className={cn(
+                    "rounded-full w-12 h-12 p-0 transition-colors",
+                    voiceEmotionEnabled ? "bg-[#9f7aea] text-[#0b0725]" : "bg-[#ffffff0f] text-white hover:bg-[#ffffff1f]"
+                )}
+            >
+               <Mic className="w-5 h-5" />
+            </Button>
+
             <Button 
                type="submit" 
                disabled={!inputValue.trim() || isLoading}
-               className="bg-indigo-600 hover:bg-indigo-500 text-white"
+               className="bg-[#9f7aea] hover:bg-[#8b5cf6] text-[#0b0725] rounded-full w-[72px] h-10 font-medium"
             >
-               <Send className="w-4 h-4" />
+               Send
             </Button>
           </form>
        </div>
