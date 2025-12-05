@@ -16,6 +16,7 @@ export default function HealerChat({ reportId, context }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
   const [conversationId, setConversationId] = useState(null);
+  const [error, setError] = useState(null);
   const [consent, setConsent] = useState(false);
   const scrollRef = useRef(null);
   const initialMessageSentRef = useRef(false);
@@ -63,6 +64,7 @@ export default function HealerChat({ reportId, context }) {
         }
       } catch (error) {
         console.error("Failed to init chat:", error);
+        setError("Unable to connect to the Healer. Please check your connection or try again.");
       } finally {
         setIsInitializing(false);
       }
@@ -121,10 +123,25 @@ export default function HealerChat({ reportId, context }) {
        {/* Messages Area */}
        <ScrollArea className="flex-1 p-4">
           <div className="space-y-6">
-            {messages.length === 0 && (
+            {messages.length === 0 && !error && (
                 <div className="text-center text-slate-500 mt-10">
                     <p className="mb-2">👋 Welcome to your safe space.</p>
                     <p className="text-sm">I'm here to listen and offer grounded spiritual guidance.</p>
+                </div>
+            )}
+
+            {error && (
+                <div className="text-center text-red-400 mt-10 bg-red-900/20 p-4 rounded-xl border border-red-500/20">
+                    <p className="mb-2">Connection Error</p>
+                    <p className="text-sm opacity-80">{error}</p>
+                    <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="mt-4 border-red-500/50 text-red-300 hover:bg-red-950"
+                        onClick={() => window.location.reload()}
+                    >
+                        Retry Connection
+                    </Button>
                 </div>
             )}
             
@@ -190,13 +207,13 @@ export default function HealerChat({ reportId, context }) {
             <Input
                value={inputValue}
                onChange={(e) => setInputValue(e.target.value)}
-               placeholder={isInitializing ? "Connecting to Healer..." : "Share what's on your heart..."}
-               disabled={isInitializing}
+               placeholder={isInitializing ? "Connecting..." : (error ? "Connection failed" : "Share what's on your heart...")}
+               disabled={isInitializing || !!error}
                className="bg-slate-950/50 border-white/10 focus:border-indigo-500/50 text-white placeholder:text-slate-600"
             />
             <Button 
                type="submit" 
-               disabled={!inputValue.trim() || isLoading || isInitializing}
+               disabled={!inputValue.trim() || isLoading || isInitializing || !!error}
                className="bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50"
             >
                <Send className="w-4 h-4" />
