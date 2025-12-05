@@ -5,10 +5,11 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Send, Loader2, Sparkles, Shield, User } from 'lucide-react';
+import { Send, Loader2, Sparkles, Shield, User, LogIn } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 export default function HealerChat({ reportId, context }) {
   const [messages, setMessages] = useState([]);
@@ -18,6 +19,7 @@ export default function HealerChat({ reportId, context }) {
   const [conversationId, setConversationId] = useState(null);
   const [error, setError] = useState(null);
   const [consent, setConsent] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const scrollRef = useRef(null);
   const initialMessageSentRef = useRef(false);
 
@@ -27,7 +29,18 @@ export default function HealerChat({ reportId, context }) {
     
     const initChat = async () => {
       setIsInitializing(true);
+      setError(null);
+      
       try {
+        // Check authentication first
+        const isAuth = await base44.auth.isAuthenticated();
+        setIsAuthenticated(isAuth);
+
+        if (!isAuth) {
+            setIsInitializing(false);
+            return; // Stop here if not authenticated
+        }
+
         // Create new conversation
         const conversation = await base44.agents.createConversation({
             agent_name: "healer",
@@ -130,14 +143,29 @@ export default function HealerChat({ reportId, context }) {
                 </div>
             )}
 
+            {!isAuthenticated && !isInitializing && (
+                <div className="text-center text-slate-400 mt-10 bg-slate-900/50 p-6 rounded-xl border border-white/5 mx-4">
+                    <Shield className="w-8 h-8 mx-auto mb-3 text-indigo-400" />
+                    <h4 className="text-white font-serif text-lg mb-2">Authentication Required</h4>
+                    <p className="text-sm mb-6 opacity-80">To ensure your privacy and save your healing journey, please sign in to continue.</p>
+                    <Button 
+                        onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                        className="bg-indigo-600 hover:bg-indigo-500 text-white"
+                    >
+                        <LogIn className="w-4 h-4 mr-2" />
+                        Sign In to Chat
+                    </Button>
+                </div>
+            )}
+
             {error && (
-                <div className="text-center text-red-400 mt-10 bg-red-900/20 p-4 rounded-xl border border-red-500/20">
-                    <p className="mb-2">Connection Error</p>
-                    <p className="text-sm opacity-80">{error}</p>
+                <div className="text-center text-red-400 mt-10 bg-red-900/20 p-4 rounded-xl border border-red-500/20 mx-4">
+                    <p className="mb-2 font-medium">Connection Error</p>
+                    <p className="text-sm opacity-80 mb-4">{error}</p>
                     <Button 
                         variant="outline" 
                         size="sm" 
-                        className="mt-4 border-red-500/50 text-red-300 hover:bg-red-950"
+                        className="border-red-500/50 text-red-300 hover:bg-red-950"
                         onClick={() => window.location.reload()}
                     >
                         Retry Connection
@@ -207,13 +235,18 @@ export default function HealerChat({ reportId, context }) {
             <Input
                value={inputValue}
                onChange={(e) => setInputValue(e.target.value)}
-               placeholder={isInitializing ? "Connecting..." : (error ? "Connection failed" : "Share what's on your heart...")}
-               disabled={isInitializing || !!error}
-               className="bg-slate-950/50 border-white/10 focus:border-indigo-500/50 text-white placeholder:text-slate-600"
+               placeholder={
+                   !isAuthenticated ? "Please sign in to chat..." :
+                   isInitializing ? "Connecting..." : 
+                   error ? "Connection failed" : 
+                   "Share what's on your heart..."
+               }
+               disabled={isInitializing || !!error || !isAuthenticated}
+               className="bg-slate-950/50 border-white/10 focus:border-indigo-500/50 text-white placeholder:text-slate-600 disabled:opacity-50"
             />
             <Button 
                type="submit" 
-               disabled={!inputValue.trim() || isLoading || isInitializing || !!error}
+               disabled={!inputValue.trim() || isLoading || isInitializing || !!error || !isAuthenticated}
                className="bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50"
             >
                <Send className="w-4 h-4" />
