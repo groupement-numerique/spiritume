@@ -6,69 +6,87 @@ export default function HealerChat() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState(null);
-  const [error, setError] = useState(null);
   const chatEndRef = useRef(null);
 
-  // AUTO-SCROLL
+  // 💡 Correct agent name
+  const AGENT_NAME = "healer";
+
+  // Auto-scroll to bottom
   useEffect(() => {
     if (chatEndRef.current) {
       chatEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages]);
 
-  // Initialize Base44 Agent Conversation
+  // Initialize Base44 Agent Connection
   useEffect(() => {
     let unsubscribe;
     
     const initChat = async () => {
       try {
-        // Create or get conversation with the 'healer' agent
+        // Create or get conversation
         const conversation = await base44.agents.createConversation({
-          agent_name: "healer",
+          agent_name: AGENT_NAME,
           metadata: { name: "Healer Session" }
         });
         setConversationId(conversation.id);
 
         // Subscribe to real-time updates
         unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
-          if (data.messages) {
+          if (data && data.messages) {
             setMessages(data.messages);
-            // If the last message is from assistant, we're done loading
+            
+            // Check if the latest message is from assistant to stop loading state
             const lastMsg = data.messages[data.messages.length - 1];
             if (lastMsg && lastMsg.role === 'assistant') {
-                setIsLoading(false);
+              setIsLoading(false);
             }
           }
         });
       } catch (err) {
-        console.error("Failed to init chat:", err);
-        setError("Unable to connect to the Spiritu Healer.");
+        console.error("Failed to connect to agent:", err);
+        setMessages(prev => [...prev, { 
+          role: "assistant", 
+          content: "I'm having trouble connecting to the spiritual plane right now. Please try refreshing the page." 
+        }]);
       }
     };
 
     initChat();
     return () => { if (unsubscribe) unsubscribe(); };
   }, []);
-  
+
   const sendMessage = async () => {
     if (!input.trim() || !conversationId) return;
 
-    // Optimistic update isn't strictly needed with subscription, 
-    // but we clear input immediately
-    const text = input;
+    const userMessage = {
+      role: "user",
+      content: input,
+    };
+
+    // Clear input immediately
     setInput("");
     setIsLoading(true);
 
     try {
-      // Send to Base44 Agent
+      // Send message to Base44 agent
       await base44.agents.addMessage(conversationId, {
         role: "user",
-        content: text,
+        content: userMessage.content,
       });
-      // Response will come via the subscription in useEffect
-    } catch (err) {
-      console.error("AI error:", err);
+      
+      // Note: We rely on the subscription above to update the messages list
+      // including the user's message and the AI's eventual response
+    } catch (error) {
+      console.error("Error sending message:", error);
       setIsLoading(false);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: "Hmm… something went wrong. Try again in a moment.",
+        },
+      ]);
     }
   };
 
@@ -77,60 +95,52 @@ export default function HealerChat() {
   };
 
   return (
-    <div className="w-full h-[500px] bg-white bg-opacity-10 p-4 rounded-2xl flex flex-col backdrop-blur-sm border border-white/10">
-      {/* MESSAGES */}
+    <div className="w-full h-[500px] bg-white bg-opacity-10 p-4 rounded-2xl flex flex-col">
+      {/* Chat Window */}
       <div className="flex-1 overflow-y-auto space-y-4 mb-4 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
-        {error && (
-            <div className="p-3 bg-red-500/20 text-red-200 text-sm rounded-lg text-center mx-4 mt-4">
-                {error}
-            </div>
-        )}
-
-        {!error && messages.length === 0 && (
-            <div className="text-center text-white/50 mt-20">
+        {messages.length === 0 && (
+             <div className="text-center text-white/50 mt-20">
                 <p>Spiritu is listening...</p>
             </div>
         )}
-        
-        {messages.map((m, i) => (
+
+        {messages.map((msg, i) => (
           <div
             key={i}
             className={`p-3 rounded-xl max-w-[80%] text-sm leading-relaxed ${
-              m.role === "user"
-                ? "bg-indigo-600 text-white self-end ml-auto"
-                : "bg-white/10 text-white self-start"
+              msg.role === "user"
+                ? "bg-indigo-500 text-white self-end"
+                : "bg-white/20 text-white self-start"
             }`}
           >
-            {m.content}
+            {msg.content}
           </div>
         ))}
 
         {isLoading && (
-          <div className="text-white opacity-70 text-sm animate-pulse flex items-center gap-2">
-            <div className="w-2 h-2 bg-white rounded-full animate-bounce" />
-            <div className="w-2 h-2 bg-white rounded-full animate-bounce delay-100" />
-            <div className="w-2 h-2 bg-white rounded-full animate-bounce delay-200" />
+          <div className="text-white text-sm opacity-70 animate-pulse">
+            Spiritu is listening…
           </div>
         )}
 
         <div ref={chatEndRef} />
       </div>
 
-      {/* INPUT BAR */}
+      {/* Input Bar */}
       <div className="flex items-center gap-2">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyPress}
           placeholder="Speak your heart…"
-          className="flex-1 p-3 rounded-xl bg-white/10 text-white placeholder-slate-400 outline-none focus:bg-white/20 transition-colors"
+          className="flex-1 p-3 rounded-xl bg-white/20 text-white placeholder-slate-300 outline-none focus:bg-white/30 transition-colors"
           disabled={!conversationId}
         />
 
         <button
           onClick={sendMessage}
           disabled={!input.trim() || !conversationId}
-          className="px-4 py-3 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+          className="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Send
         </button>
