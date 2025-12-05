@@ -51,6 +51,7 @@ export default function Layout({ children, currentPageName }) {
             <div className="hidden md:flex items-center gap-8">
               <Link to={createPageUrl('Home')} className="text-sm text-slate-400 hover:text-white transition-colors">Home</Link>
               <Link to={createPageUrl('FAQ')} className="text-sm text-slate-400 hover:text-white transition-colors">FAQ</Link>
+              <Link to={createPageUrl('Healer')} className="text-sm text-slate-400 hover:text-white transition-colors">AI Healer</Link>
               <Link to={createPageUrl('Assessment')} className="text-sm text-slate-400 hover:text-white transition-colors">Start Scan</Link>
               <Button asChild variant="outline" className="border-indigo-500/50 text-indigo-400 hover:bg-indigo-950 hover:text-indigo-300 hover:border-indigo-400">
                  <Link to={createPageUrl('Results')}>My Results</Link>
@@ -77,6 +78,7 @@ export default function Layout({ children, currentPageName }) {
               <div className="px-4 py-4 space-y-4">
                 <Link to={createPageUrl('Home')} className="block text-sm text-slate-400" onClick={() => setIsMenuOpen(false)}>Home</Link>
                 <Link to={createPageUrl('FAQ')} className="block text-sm text-slate-400" onClick={() => setIsMenuOpen(false)}>FAQ</Link>
+                <Link to={createPageUrl('Healer')} className="block text-sm text-slate-400" onClick={() => setIsMenuOpen(false)}>AI Healer</Link>
                 <Link to={createPageUrl('Assessment')} className="block text-sm text-slate-400" onClick={() => setIsMenuOpen(false)}>Start Scan</Link>
                 <Link to={createPageUrl('Results')} className="block text-sm text-indigo-400" onClick={() => setIsMenuOpen(false)}>My Results</Link>
               </div>

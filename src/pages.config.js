@@ -4,6 +4,7 @@ import Checkout from './pages/Checkout';
 import Results from './pages/Results';
 import FAQ from './pages/FAQ';
 import index from './pages/index';
+import Healer from './pages/Healer';
 import __Layout from './Layout.jsx';
 
 
@@ -14,6 +15,7 @@ export const PAGES = {
     "Results": Results,
     "FAQ": FAQ,
     "index": index,
+    "Healer": Healer,
 }
 
 export const pagesConfig = {
