@@ -1,0 +1,50 @@
+{
+  "name": "Report",
+  "type": "object",
+  "properties": {
+    "scan_id": {
+      "type": "string",
+      "description": "ID of the associated scan"
+    },
+    "emotional_state": {
+      "type": "string",
+      "description": "Primary detected emotion"
+    },
+    "personality_type": {
+      "type": "string",
+      "description": "Archetype or personality label"
+    },
+    "traits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "description": "Short summary of findings"
+    },
+    "detailed_analysis": {
+      "type": "string",
+      "description": "Full analysis text"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "AI generated illustration of the soul/emotion"
+    }
+  },
+  "required": [
+    "scan_id"
+  ]
+}

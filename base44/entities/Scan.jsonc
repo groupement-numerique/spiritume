@@ -1,0 +1,40 @@
+{
+  "name": "Scan",
+  "type": "object",
+  "properties": {
+    "quiz_answers": {
+      "type": "object",
+      "description": "Answers to the 5-question micro-quiz"
+    },
+    "audio_url": {
+      "type": "string",
+      "description": "URL of the recorded voice sample"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "User email address for results"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "started",
+        "processing",
+        "completed",
+        "failed"
+      ],
+      "default": "started"
+    },
+    "is_paid": {
+      "type": "boolean",
+      "default": false
+    },
+    "report_id": {
+      "type": "string",
+      "description": "ID of the generated report"
+    }
+  },
+  "required": [
+    "status"
+  ]
+}
