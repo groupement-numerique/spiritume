@@ -14,7 +14,7 @@ export default function Home() {
         "@id": "https://yourdomain.com/#organization",
         "name": "Spiritu",
         "url": "https://yourdomain.com",
-        "logo": "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6930c6a117ce6d79818239fe/e444b6237_awakenby-spiritu-logo-3d.png",
+        "logo": "https://spiritu.me/spiritu-logo.png",
         "description": "Spiritu: instant voice-based emotional & personality scan — 30s voice + 5-question micro-quiz, results for €2.99.",
         "sameAs": [
           "https://youtube.com/@awakenbyspiritu",
@@ -34,7 +34,7 @@ export default function Home() {
         "@id": "https://yourdomain.com/#brand",
         "name": "Spiritu",
         "url": "https://yourdomain.com",
-        "logo": "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6930c6a117ce6d79818239fe/e444b6237_awakenby-spiritu-logo-3d.png",
+        "logo": "https://spiritu.me/spiritu-logo.png",
         "description": "Voice-first emotional personality scanning product and micro-service."
       },
       {
