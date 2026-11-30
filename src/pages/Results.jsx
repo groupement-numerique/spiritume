@@ -220,7 +220,7 @@ export default function Results() {
       <body>
       <div class="container">
       <div class="header">
-      <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6930c6a117ce6d79818239fe/e444b6237_awakenby-spiritu-logo-3d.png" alt="Spiritu" class="logo">
+      <img src="/spiritu-logo.png" alt="Spiritu" class="logo">
       <h1 class="title">Analysis Complete</h1>
       </div>
       <div class="content">
@@ -272,7 +272,11 @@ export default function Results() {
       setReport(newReport);
     } catch (e) {
       console.error("Analysis failed:", e);
-      alert("Analysis generation failed. Please reload.");
+      if (e && e.code === 'unavailable') {
+        toast.info("The AI analysis is coming soon. Your answers are saved on this device.");
+      } else {
+        alert("Analysis generation failed. Please reload.");
+      }
     } finally {
       setAnalyzing(false);
       setLoading(false);
@@ -311,7 +315,19 @@ export default function Results() {
     );
   }
 
-  if (!report) return <div>Error loading report.</div>;
+  if (!report) {
+    return (
+      <div className="min-h-[80vh] flex flex-col items-center justify-center p-6 text-center">
+        <h1 className="text-3xl font-serif text-white mb-4">Your scan is saved</h1>
+        <p className="text-slate-400 mb-8 max-w-md">
+          Your voice sample and answers are kept on this device. The AI analysis of your emotional profile is coming soon.
+        </p>
+        <Button asChild className="bg-indigo-600 hover:bg-indigo-500 rounded-full px-8">
+          <a href={createPageUrl('Home')}>Back to home</a>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto p-6 py-12 relative">
