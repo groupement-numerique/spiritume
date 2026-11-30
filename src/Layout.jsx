@@ -41,7 +41,7 @@ export default function Layout({ children, currentPageName }) {
             <div className="flex items-center gap-2">
               <Link to={createPageUrl('Home')} className="flex items-center gap-2 group">
                 <img 
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6930c6a117ce6d79818239fe/e444b6237_awakenby-spiritu-logo-3d.png" 
+                  src="/spiritu-logo.png" 
                   alt="AwakenBySpiritu" 
                   className="h-12 w-auto object-contain group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-500" 
                 />
