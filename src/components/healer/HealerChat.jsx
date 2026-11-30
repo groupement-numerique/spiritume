@@ -16,7 +16,7 @@ export default function HealerChat() {
     (async () => {
       try {
         if (!window.base44 || !window.base44.agents) {
-          setMessages([{ role: 'assistant', content: 'SDK missing: base44.agents not found.' }]);
+          setMessages([{ role: 'assistant', content: 'The Spiritu healer chat is coming soon. Thank you for your patience.' }]);
           return;
         }
         const conv = await window.base44.agents.createConversation({ agent: AGENT_ID });
